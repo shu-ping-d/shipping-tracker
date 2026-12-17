@@ -1,4 +1,3 @@
-```
 # Shipping Tracker
 
 A shared, mobile-first web app for several collaborators to manage shipments,
@@ -11,4 +10,3 @@ expense reimbursement and settlement statistics.
 - Backend: Go REST API (JWT auth)
 - Database: PostgreSQL
 - Photo storage: object storage via presigned URLs
-```
