@@ -1,0 +1,7 @@
+DROP TABLE IF EXISTS comments;
+DROP TABLE IF EXISTS expenses;
+DROP TABLE IF EXISTS shipments;
+DROP TABLE IF EXISTS settlements;
+DROP TABLE IF EXISTS workspace_members;
+DROP TABLE IF EXISTS workspaces;
+DROP TABLE IF EXISTS users;
