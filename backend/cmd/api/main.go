@@ -9,12 +9,19 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/shu-ping-d/shipping-tracker/backend/internal/auth"
+	"github.com/shu-ping-d/shipping-tracker/backend/internal/handlers"
 )
 
 func main() {
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {
 		log.Fatal("DATABASE_URL is not set")
+	}
+	
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if jwtSecret == "" {
+		log.Fatal("JWT_SECRET is not set")
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -36,6 +43,11 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 	})
+	
+	authHandler := &handlers.AuthHandler{Pool: pool, JWTSecret: jwtSecret}
+	mux.HandleFunc("POST /api/auth/register", authHandler.Register)
+	mux.HandleFunc("POST /api/auth/login", authHandler.Login)
+	mux.Handle("GET /api/me", auth.Middleware(jwtSecret)(http.HandlerFunc(authHandler.Me)))
 
 	port := os.Getenv("PORT")
 	if port == "" {
