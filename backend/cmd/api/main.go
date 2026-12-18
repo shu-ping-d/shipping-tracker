@@ -57,7 +57,16 @@ func main() {
 	mux.Handle("PATCH /api/shipments/{id}", auth.Middleware(jwtSecret)(http.HandlerFunc(shipmentHandler.Update)))
 	mux.Handle("POST /api/shipments/{id}/status", auth.Middleware(jwtSecret)(http.HandlerFunc(shipmentHandler.UpdateStatus)))
 	mux.Handle("DELETE /api/shipments/{id}", auth.Middleware(jwtSecret)(http.HandlerFunc(shipmentHandler.Delete)))
-	//4A
+	//4B
+	expenseHandler := &handlers.ExpenseHandler{Pool: pool}
+	mux.Handle("POST /api/workspaces/{id}/expenses", auth.Middleware(jwtSecret)(http.HandlerFunc(expenseHandler.Create)))
+	mux.Handle("GET /api/workspaces/{id}/expenses", auth.Middleware(jwtSecret)(http.HandlerFunc(expenseHandler.List)))
+	mux.Handle("PATCH /api/expenses/{id}", auth.Middleware(jwtSecret)(http.HandlerFunc(expenseHandler.Update)))
+	mux.Handle("DELETE /api/expenses/{id}", auth.Middleware(jwtSecret)(http.HandlerFunc(expenseHandler.Delete)))
+
+	statsHandler := &handlers.StatsHandler{Pool: pool}
+	mux.Handle("GET /api/workspaces/{id}/summary", auth.Middleware(jwtSecret)(http.HandlerFunc(statsHandler.Summary)))
+	mux.Handle("GET /api/workspaces/{id}/stats", auth.Middleware(jwtSecret)(http.HandlerFunc(statsHandler.Stats)))
 
 	port := os.Getenv("PORT")
 	if port == "" {
