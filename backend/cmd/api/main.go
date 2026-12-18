@@ -67,6 +67,12 @@ func main() {
 	statsHandler := &handlers.StatsHandler{Pool: pool}
 	mux.Handle("GET /api/workspaces/{id}/summary", auth.Middleware(jwtSecret)(http.HandlerFunc(statsHandler.Summary)))
 	mux.Handle("GET /api/workspaces/{id}/stats", auth.Middleware(jwtSecret)(http.HandlerFunc(statsHandler.Stats)))
+	//4c
+	settlementHandler := &handlers.SettlementHandler{Pool: pool}
+	mux.Handle("POST /api/workspaces/{id}/settlements", auth.Middleware(jwtSecret)(http.HandlerFunc(settlementHandler.Create)))
+	mux.Handle("GET /api/workspaces/{id}/settlements", auth.Middleware(jwtSecret)(http.HandlerFunc(settlementHandler.List)))
+	mux.Handle("POST /api/settlements/{id}/undo", auth.Middleware(jwtSecret)(http.HandlerFunc(settlementHandler.Undo)))
+	
 
 	port := os.Getenv("PORT")
 	if port == "" {
