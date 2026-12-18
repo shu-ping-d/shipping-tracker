@@ -49,6 +49,16 @@ func main() {
 	mux.HandleFunc("POST /api/auth/login", authHandler.Login)
 	mux.Handle("GET /api/me", auth.Middleware(jwtSecret)(http.HandlerFunc(authHandler.Me)))
 
+	// 4A
+	shipmentHandler := &handlers.ShipmentHandler{Pool: pool}
+	mux.Handle("POST /api/workspaces/{id}/shipments", auth.Middleware(jwtSecret)(http.HandlerFunc(shipmentHandler.Create)))
+	mux.Handle("GET /api/workspaces/{id}/shipments", auth.Middleware(jwtSecret)(http.HandlerFunc(shipmentHandler.List)))
+	mux.Handle("GET /api/shipments/{id}", auth.Middleware(jwtSecret)(http.HandlerFunc(shipmentHandler.Get)))
+	mux.Handle("PATCH /api/shipments/{id}", auth.Middleware(jwtSecret)(http.HandlerFunc(shipmentHandler.Update)))
+	mux.Handle("POST /api/shipments/{id}/status", auth.Middleware(jwtSecret)(http.HandlerFunc(shipmentHandler.UpdateStatus)))
+	mux.Handle("DELETE /api/shipments/{id}", auth.Middleware(jwtSecret)(http.HandlerFunc(shipmentHandler.Delete)))
+	//4A
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"

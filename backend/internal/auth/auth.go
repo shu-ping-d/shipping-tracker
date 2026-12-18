@@ -57,8 +57,7 @@ func UserIDFromContext(ctx context.Context) (string, bool) {
 	return userID, ok
 }
 
-// Middleware 驗證 Authorization header，通過後把 user ID 放進 request context，
-// 後面的 handler 就能知道「現在是誰在操作」。
+
 func Middleware(secret string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
