@@ -15,6 +15,20 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    container_name: shipping-tracker-rustfs
+    environment:
+      RUSTFS_ACCESS_KEY: tracker
+      RUSTFS_SECRET_KEY: tracker_dev_password
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - rustfsdata:/data
 volumes:
   pgdata:
+  rustfsdata:

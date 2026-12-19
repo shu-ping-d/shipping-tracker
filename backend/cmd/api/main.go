@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/shu-ping-d/shipping-tracker/backend/internal/auth"
 	"github.com/shu-ping-d/shipping-tracker/backend/internal/handlers"
+	"github.com/shu-ping-d/shipping-tracker/backend/internal/storage"
 )
 
 func main() {
@@ -72,7 +73,14 @@ func main() {
 	mux.Handle("POST /api/workspaces/{id}/settlements", auth.Middleware(jwtSecret)(http.HandlerFunc(settlementHandler.Create)))
 	mux.Handle("GET /api/workspaces/{id}/settlements", auth.Middleware(jwtSecret)(http.HandlerFunc(settlementHandler.List)))
 	mux.Handle("POST /api/settlements/{id}/undo", auth.Middleware(jwtSecret)(http.HandlerFunc(settlementHandler.Undo)))
-	
+	// 5
+	store, err := storage.New(ctx)
+	if err != nil {
+		log.Fatalf("init storage: %v", err)
+	}
+	uploadHandler := &handlers.UploadHandler{Pool: pool, Storage: store}
+	mux.Handle("POST /api/workspaces/{id}/uploads/presign", auth.Middleware(jwtSecret)(http.HandlerFunc(uploadHandler.Presign)))
+	mux.Handle("PATCH /api/shipments/{id}/photos", auth.Middleware(jwtSecret)(http.HandlerFunc(uploadHandler.AttachShipmentPhoto)))	
 
 	port := os.Getenv("PORT")
 	if port == "" {
