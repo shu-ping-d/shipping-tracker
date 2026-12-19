@@ -4,9 +4,11 @@ import { apiFetch, tokenStore } from "./api/client";
 import type { Me } from "./api/types";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
+import NewShipmentPage from "./pages/NewShipmentPage";
 
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(() => !!tokenStore.get());
+  const [page, setPage] = useState<"dashboard" | "new">("dashboard");
 
   const me = useQuery({
     queryKey: ["me"],
@@ -24,5 +26,15 @@ export default function App() {
 
   const workspaceId = me.data?.workspaces[0]?.id;
   if (!workspaceId) return <p className="p-6">還沒有工作區</p>;
-  return <DashboardPage workspaceId={workspaceId} />;
+  if (page === "new")
+    return (
+      <NewShipmentPage
+        workspaceId={workspaceId}
+        onDone={() => setPage("dashboard")}
+        onCancel={() => setPage("dashboard")}
+      />
+    );
+  return (
+    <DashboardPage workspaceId={workspaceId} onNew={() => setPage("new")} />
+  );
 }

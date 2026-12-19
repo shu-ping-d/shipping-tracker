@@ -5,8 +5,10 @@ import ShipmentCard from "../components/ShipmentCard";
 
 export default function DashboardPage({
   workspaceId,
+  onNew,
 }: {
   workspaceId: string;
+  onNew: () => void;
 }) {
   const summary = useQuery({
     queryKey: ["summary", workspaceId],
@@ -53,6 +55,12 @@ export default function DashboardPage({
           <span>今日完成 {summary.data!.todayDoneCount}</span>
         </div>
       </div>
+      <button
+        onClick={onNew}
+        className="h-12 w-full rounded-xl bg-emerald-600 font-medium text-white"
+      >
+        ＋ 新增寄件
+      </button>
       {shipments.data!.map((s) => (
         <ShipmentCard key={s.id} s={s} />
       ))}

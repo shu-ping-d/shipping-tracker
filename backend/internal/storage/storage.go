@@ -10,6 +10,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/google/uuid"
 )
 
@@ -39,6 +40,27 @@ func New(ctx context.Context) (*Storage, error) {
 		presign: s3.NewPresignClient(client),
 		bucket:  os.Getenv("S3_BUCKET"),
 	}
+
+	// 瀏覽器直接 PUT 照片到物件儲存是跨來源請求，bucket 要有 CORS 規則，
+	// 不然前端上傳會被瀏覽器擋下（curl 不受 CORS 管，所以 curl 通不代表瀏覽器通）。
+	// 只允許我們自己的前端來源；presigned URL 才是授權，CORS 只是放行瀏覽器。
+	if origin := os.Getenv("S3_CORS_ORIGIN"); origin != "" {
+		if _, err := client.PutBucketCors(ctx, &s3.PutBucketCorsInput{
+			Bucket: aws.String(store.bucket),
+			CORSConfiguration: &types.CORSConfiguration{
+				CORSRules: []types.CORSRule{{
+					AllowedOrigins: []string{origin},
+					AllowedMethods: []string{"PUT", "GET"},
+					AllowedHeaders: []string{"*"},
+					ExposeHeaders:  []string{"ETag"},
+					MaxAgeSeconds:  aws.Int32(3000),
+				}},
+			},
+		}); err != nil {
+			return nil, err
+		}
+	}
+
 	// bucket 不存在就建立，本地第一次啟動不用手動操作主控台。
 	if _, err := client.HeadBucket(ctx, &s3.HeadBucketInput{
 		Bucket: aws.String(store.bucket),
@@ -49,6 +71,7 @@ func New(ctx context.Context) (*Storage, error) {
 			return nil, err
 		}
 	}
+
 	return store, nil
 }
 
